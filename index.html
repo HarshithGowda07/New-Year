@@ -944,7 +944,23 @@
       <div id="miniLanternLayer" class="mini-lantern-layer"></div>
 
       <!-- Top Navigation Bar -->
-      <div class="top-bar"></div>
+      <div class="top-bar">
+        <button id="musicToggle" class="icon-btn" type="button" aria-label="Toggle music" title="Music">
+          <svg id="musicIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <svg id="musicIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+            <line x1="2" y1="2" x2="22" y2="22"></line>
+          </svg>
+        </button>
+      </div>
+      <!-- Background Music -->
+      <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
 
       <!-- SCENE 1: Intro Greeting -->
       <section id="scene-0" class="scene active">
@@ -1994,6 +2010,48 @@
         toast.classList.add('show');
         setTimeout(() => toast.classList.remove('show'), 2200);
       }
+
+      /* Background Music Controller */
+      const bgMusic = document.getElementById('bgMusic');
+      const musicToggle = document.getElementById('musicToggle');
+      const musicIconOn = document.getElementById('musicIconOn');
+      const musicIconOff = document.getElementById('musicIconOff');
+      let musicStarted = false;
+
+      function updateMusicIcon(playing) {
+        musicIconOn.style.display = playing ? 'block' : 'none';
+        musicIconOff.style.display = playing ? 'none' : 'block';
+      }
+
+      function tryPlayMusic() {
+        if (!bgMusic || musicStarted) return;
+        bgMusic.play().then(() => {
+          musicStarted = true;
+          updateMusicIcon(true);
+        }).catch(() => {
+          updateMusicIcon(false);
+        });
+      }
+
+      musicToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (bgMusic.paused) {
+          bgMusic.play().then(() => {
+            musicStarted = true;
+            updateMusicIcon(true);
+          }).catch(() => {
+            showToast('Add music.mp3 to the same folder');
+          });
+        } else {
+          bgMusic.pause();
+          updateMusicIcon(false);
+        }
+      });
+
+      // Start music on first tap or click anywhere (browser autoplay rule)
+      ['click', 'touchstart'].forEach(evt => {
+        window.addEventListener(evt, tryPlayMusic, { once: true, passive: true });
+      });
 
       /* =====================================================
        * 5. BOOTSTRAP ON LOAD
